@@ -12,7 +12,10 @@ class ContactService {
             email: payload.email,
             address: payload.address,
             phone: payload.phone,
-            favorite: payload.favorite,
+        
+            favoriteFamily: payload.favoriteFamily,
+            favoriteFriend: payload.favoriteFriend,
+            favoriteWork: payload.favoriteWork,
         };
 
         Object.keys(contact).forEach(
@@ -22,16 +25,28 @@ class ContactService {
         return contact;
     }
 
-    async create(payload) {
-        const contact = this.extractContactData(payload);
+    async create(payload){
 
-        const result = await this.Contact.findOneAndUpdate(
-            contact,
-            { $set: { favorite: contact.favorite === true } },
-            { returnDocument: "after", upsert: true }
-        );
-
+        const contact=this.extractContactData(payload);
+    
+        const result=
+            await this.Contact.findOneAndUpdate(
+    
+                contact,
+    
+                {
+                    $set:contact
+                },
+    
+                {
+                    returnDocument:"after",
+                    upsert:true
+                }
+    
+            );
+    
         return result;
+    
     }
 
     async find(filter) {
@@ -82,9 +97,19 @@ class ContactService {
 
     // Find favorite contacts
     async findFavorite() {
-        return await this.find({
-            favorite: true,
-        });
+
+        return await this.Contact.find({
+    
+            $or: [
+    
+                { favoriteFamily: true },
+                { favoriteFriend: true },
+                { favoriteWork: true }
+    
+            ]
+    
+        }).toArray();
+    
     }
 
     // Delete all contacts
